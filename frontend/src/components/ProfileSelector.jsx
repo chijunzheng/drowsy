@@ -90,17 +90,28 @@ function ProfileSelector({ onSelectProfile, onNewProfile }) {
               </motion.div>
             ))}
 
-            <motion.div
-              className="px-4 py-3 border-t border-drowsy-bg-secondary/50 hover:bg-drowsy-bg-secondary/50 cursor-pointer transition-colors"
-              onClick={() => {
-                onNewProfile();
-                setIsOpen(false);
-              }}
-            >
-              <div className="text-drowsy-accent text-sm opacity-70">
-                + New sleepyhead
+            {profiles.length >= 3 ? (
+              <div className="px-4 py-3 border-t border-drowsy-bg-secondary/50">
+                <div className="text-drowsy-text-secondary text-xs opacity-70 text-center">
+                  Maximum 3 sleepyheads reached
+                </div>
+                <div className="text-drowsy-text-secondary text-xs opacity-50 text-center mt-1">
+                  Delete a profile to add a new one
+                </div>
               </div>
-            </motion.div>
+            ) : (
+              <motion.div
+                className="px-4 py-3 border-t border-drowsy-bg-secondary/50 hover:bg-drowsy-bg-secondary/50 cursor-pointer transition-colors"
+                onClick={() => {
+                  onNewProfile();
+                  setIsOpen(false);
+                }}
+              >
+                <div className="text-drowsy-accent text-sm opacity-70">
+                  + New sleepyhead
+                </div>
+              </motion.div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
