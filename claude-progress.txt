@@ -1,14 +1,14 @@
 # Drowsy - AI Bedtime Voice Companion
-## Agent Progress Report - Session 3
+## Agent Progress Report - Session 3 (continued)
 
 ### Session Summary
 Date: Session 3
 Previous Session: 19 features passing (8.8%)
-Current Session: 44 features passing (20.5%)
+Current Session: 53 features passing (24.7%)
 
 ### Progress This Session
 
-#### Features Completed: +25 new features (19 -> 44, now 20.5%)
+#### Features Completed: +34 new features (19 -> 53, now 24.7%)
 
 Features verified and marked as passing this session:
 1. Feature #25: Settings persist across sessions
@@ -36,6 +36,15 @@ Features verified and marked as passing this session:
 23. Feature #52: Delete parent cascade handled
 24. Feature #53: API request format matches backend
 25. Feature #54: Refresh mid-session clears state
+26. Feature #55: Unsaved changes handled on navigation
+27. Feature #56: Browser back after session
+28. Feature #58: Malformed URL handled gracefully
+29. Feature #59: SQL injection in URL rejected
+30. Feature #60: Deep link to deleted profile handled
+31. Feature #62: Double-click delete only deletes once
+32. Feature #63: Submit button disabled during processing
+33. Feature #64: Rapid navigation clicks handled
+34. Feature #65: Multiple start taps create one session
 
 #### Features Skipped (moved to end of queue):
 - Feature #33: Phase transitions happen correctly (requires long-duration testing)
@@ -43,13 +52,14 @@ Features verified and marked as passing this session:
 - Feature #36: Ambient sound plays after ending (requires full session completion)
 - Feature #37: Ambient sound duration configurable (requires full session)
 - Feature #41: Network error shows user-friendly message (requires network disruption)
+- Feature #57: Direct URL to profile works (N/A - no URL routing)
+- Feature #61: Double-click submit creates one profile (N/A - voice-based creation)
 
 ### Code Changes Made
 
 1. **Updated Mock Mode for Returning Users** (`backend/src/services/gemini.js`)
    - Added previousTheme handling for returning user personalized greeting
    - Greeting now mentions child name, companion, and previous theme
-   - Example: "Hi Alex... Dragon is here too... Last time we went to the forest..."
 
 ### Technical Notes
 
@@ -60,38 +70,42 @@ Features verified and marked as passing this session:
 - API Keys: Using placeholder values (mock mode active)
 
 #### Key Functionality Verified
-- Profile CRUD operations with max limit of 3
-- Settings persistence (ambient sound, duration)
-- Session filtering by profile ID
-- Cascade delete (profile deletion removes sessions)
-- Phase-based configurations (opacity, TTS speed)
-- Gathering phase conversation flow
-- Story personalization with name, companion, theme
-- Returning user flow with previous theme reference
-- Interruption handling API
-- State management (refresh clears session)
+- Profile CRUD with max limit of 3
+- Settings persistence
+- Session filtering
+- Cascade delete
+- Phase-based configurations
+- Gathering phase flow
+- Story personalization
+- Returning user flow
+- Interruption handling
+- State management
+- Security (SQL injection rejection)
+- 404 handling
+- Double-click protection
+- Navigation edge cases
 
 ### What Next Agent Should Do
 
-1. Continue testing features in sequence
+1. Continue testing features in sequence (currently at #65)
 2. Consider implementing time-based phase transitions
-3. Add ambient audio files (rain, ocean, forest, white_noise)
-4. Test features requiring longer duration (33, 34, 36, 37)
+3. Add ambient audio files
+4. Test UI/visual features
 
 ### Feature Stats
 - Total: 215
-- Passing: 44
+- Passing: 53
 - In Progress: 0
-- Skipped (at end of queue): 5
-- Percentage: 20.5%
+- Skipped: 7
+- Percentage: 24.7%
 
 ### Git Commits This Session
 - "Add returning user personalized greeting and verify features"
+- "Update progress notes - 44 features passing (20.5%)"
 
 ### Notes for Future Agents
 - The app is functional for UI testing with mock mode
 - Mock mode provides realistic conversation flow
-- Returning users now get personalized greetings with previous theme
-- All basic CRUD operations verified
-- Phase configurations (opacity, speed) are correctly defined in code
-- Profile max limit of 3 is enforced at API level
+- All core CRUD operations and security features verified
+- Phase configurations correctly defined in code
+- UI handles edge cases (double-clicks, rapid navigation)
