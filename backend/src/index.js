@@ -64,7 +64,7 @@ app.listen(PORT, () => {
   console.log(`Drowsy backend running on http://localhost:${PORT}`);
   console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
   console.log(`Gemini API: ${process.env.GEMINI_API_KEY ? 'configured' : 'NOT CONFIGURED'}`);
-  console.log(`ElevenLabs API: ${process.env.ELEVENLABS_API_KEY ? 'configured' : 'using browser TTS fallback'}`);
+  console.log(`Gemini TTS: ${process.env.GEMINI_API_KEY ? 'enabled' : 'using browser TTS fallback'}`);
 });
 
 export default app;

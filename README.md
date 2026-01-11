@@ -23,15 +23,14 @@ An elegant voice-first bedtime story application that helps children fall asleep
 - Node.js with Express
 - SQLite with better-sqlite3
 - Google Gemini AI for conversation and story generation
-- ElevenLabs API for high-quality text-to-speech (with browser fallback)
+- Gemini 2.5 TTS for warm, controllable voice synthesis (with browser fallback)
 
 ## Quick Start
 
 ### Prerequisites
 - Node.js 18+
 - npm
-- Google Gemini API key (required)
-- ElevenLabs API key (optional, for premium voice quality)
+- Google Gemini API key (required for both chat and TTS)
 
 ### Installation
 
@@ -42,11 +41,10 @@ An elegant voice-first bedtime story application that helps children fall asleep
 ./init.sh
 ```
 
-3. Add your API keys to `.env`:
+3. Add your API key to `.env`:
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
-ELEVENLABS_API_KEY=your_elevenlabs_api_key_here  # Optional
 ```
 
 4. Start the servers:
@@ -119,8 +117,7 @@ drowsy-app/
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `GEMINI_API_KEY` | Yes | Google Generative AI API key |
-| `ELEVENLABS_API_KEY` | No | ElevenLabs TTS API key (falls back to browser TTS) |
+| `GEMINI_API_KEY` | Yes | Google Generative AI API key (used for both chat and TTS) |
 | `PORT` | No | Backend port (default: 3001) |
 | `NODE_ENV` | No | Environment (development/production) |
 

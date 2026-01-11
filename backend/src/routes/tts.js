@@ -5,35 +5,23 @@ const router = Router();
 
 router.post('/', async (req, res, next) => {
   try {
-    const { text, speed = 1.0 } = req.body;
+    const { text, phase = 'gathering' } = req.body;
 
     if (!text) {
       return res.status(400).json({ error: 'text is required' });
     }
 
-    const result = await synthesizeSpeech(text, speed);
+    const result = await synthesizeSpeech(text, phase);
 
     if (result.fallback) {
       // Indicate to frontend to use browser TTS
       return res.json({ fallback: true, text });
     }
 
+    // Send the audio buffer directly
     res.set('Content-Type', result.contentType);
+    res.send(result.audioBuffer);
 
-    // Stream the audio response
-    const reader = result.stream.getReader();
-
-    async function pump() {
-      const { done, value } = await reader.read();
-      if (done) {
-        res.end();
-        return;
-      }
-      res.write(value);
-      return pump();
-    }
-
-    await pump();
   } catch (error) {
     next(error);
   }

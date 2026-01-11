@@ -48,12 +48,8 @@ if [ ! -f .env ]; then
 
 # Required: Google Gemini API Key
 # Get yours at: https://makersuite.google.com/app/apikey
+# Used for both conversation AI and text-to-speech
 GEMINI_API_KEY=your_gemini_api_key_here
-
-# Optional: ElevenLabs API Key for high-quality TTS
-# Get yours at: https://elevenlabs.io
-# If not provided, the app will use browser's built-in speech synthesis
-ELEVENLABS_API_KEY=your_elevenlabs_api_key_here
 
 # Server Configuration
 PORT=3001
