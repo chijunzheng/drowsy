@@ -107,6 +107,7 @@ function getMockResponse(message, phase, context, action) {
   const name = context.childName || 'sleepyhead';
   const companion = context.companionName || 'your friend';
   const theme = context.theme || 'magical forest';
+  const previousTheme = context.previousTheme;
 
   if (action === 'gather') {
     // Simulate gathering conversation
@@ -115,6 +116,10 @@ function getMockResponse(message, phase, context, action) {
     }
     if (!context.companionName) {
       return `That's a lovely name, ${name}... do you have a favorite stuffed animal... or a special toy you sleep with?`;
+    }
+    // Returning user with previous theme - personalized greeting
+    if (previousTheme && !context.theme) {
+      return `Hi ${name}... ${companion} is here too, isn't he?... Last time we went to the ${previousTheme}... should we go back there tonight... or somewhere new?`;
     }
     if (!context.theme) {
       return `I love that... now ${name}... where should we go tonight?... we could float through the stars... swim in a peaceful ocean... or explore a magical forest...`;
