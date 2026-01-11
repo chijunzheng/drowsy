@@ -1,0 +1,746 @@
+<project_specification>
+  <project_name>Drowsy - AI Bedtime Voice Companion</project_name>
+
+  <overview>
+    An elegant voice-first bedtime story application that helps children fall asleep.
+    The app features a ChatGPT-style voice agent interface with a subtle, sleep-inducing
+    animated avatar that responds as it speaks. The UI is intentionally dim, dark, and
+    calming—designed to induce drowsiness even if the user glances at the screen. The
+    voice agent guides users through an elegant onboarding conversation, collecting their
+    name, favorite companion, and adventure preference before seamlessly transitioning
+    into a personalized, sleep-science optimized bedtime story. The agent uses Gemini
+    for intelligent conversation and story generation, combined with high-quality
+    text-to-speech for warm, soothing narration.
+  </overview>
+
+  <design_philosophy>
+    <voice_agent_inspiration>
+      - Inspired by ChatGPT's voice mode elegance
+      - Central animated avatar that responds to speech
+      - Minimal UI—voice is the primary interaction
+      - Sophisticated yet calming aesthetic
+    </voice_agent_inspiration>
+    <sleep_optimization>
+      - Every visual element designed to induce drowsiness
+      - Ultra-dark color palette (near black)
+      - Slow, hypnotic animations
+      - No stimulating colors or sudden movements
+      - Progressive dimming throughout session
+      - User should feel sleepy just looking at the screen
+    </sleep_optimization>
+    <core_principle>
+      "Even if the child peeks at the screen, it should make them more sleepy, not more awake."
+    </core_principle>
+  </design_philosophy>
+
+  <technology_stack>
+    <frontend>
+      <framework>React with Vite</framework>
+      <styling>Tailwind CSS</styling>
+      <animations>Framer Motion (for smooth avatar animations)</animations>
+      <state_management>React hooks and context</state_management>
+      <speech_recognition>Web Speech API (SpeechRecognition)</speech_recognition>
+      <audio_playback>HTML5 Audio API with Web Audio API for visualization</audio_playback>
+      <silence_detection>Web Audio API (AnalyserNode)</silence_detection>
+      <port>5173</port>
+    </frontend>
+    <backend>
+      <runtime>Node.js with Express</runtime>
+      <database>SQLite with better-sqlite3</database>
+      <gemini_integration>Google Generative AI SDK (@google/generative-ai)</gemini_integration>
+      <tts_integration>ElevenLabs API (primary) / Web Speech Synthesis (fallback)</tts_integration>
+      <port>3001</port>
+    </backend>
+    <external_apis>
+      <gemini>
+        - Model: gemini-2.0-flash-exp or latest available
+        - Used for: Conversation, story generation, phase management
+        - Environment variable: GEMINI_API_KEY
+      </gemini>
+      <elevenlabs>
+        - Used for: High-quality, warm voice synthesis
+        - Voice: Soft, nurturing female or male voice (Sarah recommended)
+        - Speed control for pacing by phase
+        - Environment variable: ELEVENLABS_API_KEY
+      </elevenlabs>
+    </external_apis>
+  </technology_stack>
+
+  <architecture>
+    Frontend (React/Vite on port 5173)
+      - Web Speech API for voice input
+      - Animated Avatar component with audio reactivity
+      - Silence Detection via Web Audio API
+
+    Backend (Express on port 3001)
+      - /api/chat - Gemini conversation endpoint
+      - /api/tts - ElevenLabs text-to-speech endpoint
+      - /api/profiles - Child profile management
+      - /api/sessions - Session tracking
+      - /api/settings - User settings
+      - /api/ambient/:type - Ambient sound streaming
+
+    Database (SQLite)
+      - profiles table - Saved child profiles
+      - sessions table - Session history
+      - settings table - App settings
+  </architecture>
+
+  <feature_count>170</feature_count>
+
+  <ui_design>
+    <overall_aesthetic>
+      - Ultra-minimal, voice-first interface
+      - Near-black backgrounds with subtle depth
+      - Single animated avatar as focal point
+      - No bright colors, no harsh contrasts
+      - Everything feels soft, dreamy, ethereal
+      - Similar to ChatGPT voice mode but darker and sleepier
+    </overall_aesthetic>
+
+    <color_palette>
+      <primary_background>#050508</primary_background>
+      <secondary_background>#0a0a10</secondary_background>
+      <surface>#0f0f18</surface>
+      <avatar_glow>#4a3f6b</avatar_glow>
+      <avatar_glow_alt>#2d3a5f</avatar_glow_alt>
+      <text_primary>#8888a0</text_primary>
+      <text_secondary>#555566</text_secondary>
+      <accent>#6b5b8a</accent>
+      <listening_indicator>#4a5568</listening_indicator>
+    </color_palette>
+
+    <typography>
+      <font_family>Inter, system-ui, sans-serif</font_family>
+      <font_weight>300 (light) for most text, 400 for emphasis</font_weight>
+      <text_rendering>Slightly transparent (opacity 0.7-0.9) for softer appearance</text_rendering>
+    </typography>
+
+    <avatar_design>
+      <concept>
+        An abstract, gentle visual element that represents Drowsy—not a character face,
+        but an ethereal, calming presence. A soft glowing orb with gentle glow that
+        pulses slowly. Colors shift subtly (purple to blue to purple). Size approximately
+        200-300px diameter.
+      </concept>
+      <animation_states>
+        <idle>
+          - Very slow pulse (4-6 second cycle)
+          - Minimal movement
+          - Dim glow
+        </idle>
+        <listening>
+          - Slightly brighter glow
+          - Gentle ripple effect
+          - Responds to voice input volume
+          - 2 second cycle
+        </listening>
+        <speaking>
+          - Soft pulsing synced to audio amplitude
+          - Glow intensifies slightly with speech
+          - Smooth, not jarring
+        </speaking>
+        <storytelling>
+          - Very slow, hypnotic movement (6 second cycle)
+          - Gradually dims over time
+          - Almost meditative quality
+        </storytelling>
+        <sleep>
+          - Nearly invisible
+          - Extremely slow fade (30 seconds)
+          - Eventually disappears completely
+        </sleep>
+      </animation_states>
+    </avatar_design>
+
+    <screens>
+      <home_screen>
+        - Centered avatar (soft glow, slow pulse)
+        - App name "Drowsy" below avatar (very dim)
+        - Subtle "tap to begin" prompt
+        - Settings icon in corner (barely visible)
+        - Tap anywhere to start (not just a button)
+        - If profiles exist, show subtle profile selector
+      </home_screen>
+      <voice_session_screen>
+        - Avatar centered, larger during session
+        - Current speech displayed as text below (optional, fades)
+        - Listening indicator (subtle pulse)
+        - Tiny end button in corner (very low contrast)
+        - No other UI elements
+      </voice_session_screen>
+      <storytelling_screen>
+        - Avatar only, centered
+        - No text displayed (audio only)
+        - Screen progressively dims based on phase
+        - Eventually just the avatar, barely visible
+        - Then complete darkness
+      </storytelling_screen>
+      <settings_screen>
+        - Dark modal overlay
+        - Voice selection dropdown
+        - After-story ambient sound selection
+        - Ambient duration selector (5/10/15 min)
+        - Very muted text and controls
+        - Large touch targets
+      </settings_screen>
+    </screens>
+
+    <progressive_dimming>
+      Phase-based opacity transitions (very slow, 30-60 seconds each):
+      - Home: 100% screen, 100% avatar
+      - Gathering: 90% screen, 100% avatar
+      - Adventure: 70% screen, 80% avatar
+      - Settling: 40% screen, 50% avatar
+      - Ambient Story: 20% screen, 30% avatar
+      - Sleep/Ending: 5% to 0% screen, 10% to 0% avatar
+    </progressive_dimming>
+
+    <micro_interactions>
+      - All animations minimum 2-3 seconds duration
+      - No sudden movements ever
+      - Ease-in-out-sine timing function (smoothest)
+      - Hover states: barely perceptible brightening
+      - Tap feedback: soft ripple, very slow
+      - Loading states: slow pulse, not spinner
+    </micro_interactions>
+  </ui_design>
+
+  <core_features>
+    <child_profiles>
+      - Save up to 3 child profiles in SQLite
+      - Each profile stores: name, companion_name, companion_type, last_theme
+      - Profile picker on home screen (only visible if profiles exist)
+      - "New sleepyhead" option always available
+      - Delete profile option (simple, no complex editing)
+      - Returning user greeted by name with companion reference
+    </child_profiles>
+
+    <voice_agent_flow>
+      <overview>
+        1. Warm greeting (or personalized greeting for returning users)
+        2. Ask name (skip if profile selected)
+        3. Ask about comfort companion (skip if profile selected)
+        4. Offer adventure choices (with "same world" option for returning users)
+        5. Confirm and transition to story
+        6. Tell personalized, sleep-optimized story
+        7. Detect sleep via silence
+        8. Graceful ending with ambient transition
+      </overview>
+
+      <new_user_flow>
+        DROWSY: "Hi there, sleepyhead... what's your name?"
+        [User responds]
+        DROWSY: "Hi [name]... do you have a favorite stuffed animal or toy you like to cuddle with?"
+        [User responds]
+        DROWSY: "[companion]... I love that. Now [name], where should we go tonight?
+                 We could float through the stars... swim in a peaceful ocean...
+                 or explore a magical forest..."
+        [User responds]
+        DROWSY: "Perfect... snuggle up with [companion], close your eyes,
+                 and let's [go to theme] together..."
+      </new_user_flow>
+
+      <returning_user_flow>
+        DROWSY: "Hi [name]... [companion] is here too, isn't he?...
+                 Last time we [previous theme]... should we go back there tonight...
+                 or somewhere new?"
+        [User can say same theme, new theme, or anything creative]
+        DROWSY: "Perfect... snuggle up with [companion], close your eyes..."
+      </returning_user_flow>
+
+      <pacing_and_tone>
+        - Ellipses (...) indicate natural pauses in speech
+        - Voice is slow, warm, unhurried
+        - Each question given time to breathe
+        - No rushing, no urgency
+        - Silence between exchanges is okay
+      </pacing_and_tone>
+    </voice_agent_flow>
+
+    <speech_recognition>
+      - Web Speech API for voice input
+      - Continuous listening during gathering phase
+      - Visual feedback via avatar (listening state)
+      - Automatic end-of-speech detection
+      - Graceful handling of unclear input
+      - Request microphone permission with friendly prompt
+    </speech_recognition>
+
+    <text_to_speech>
+      <primary provider="ElevenLabs">
+        - Warm, nurturing voice (Sarah recommended)
+        - Adjustable speed based on phase
+        - Streaming for lower latency
+        - High quality audio
+        - voice_id: EXAVITQu4vr4xnSDxMaL
+        - stability: 0.8, similarity_boost: 0.75
+      </primary>
+      <fallback provider="Web Speech Synthesis">
+        - Browser built-in
+        - Lower quality but free/no API key needed
+        - Adjustable rate and pitch
+        - Automatic fallback if ElevenLabs fails or no API key
+      </fallback>
+      <speed_by_phase>
+        - gathering: 0.95 (slightly slow, conversational)
+        - adventure: 0.9 (relaxed pace)
+        - settling: 0.8 (noticeably slower)
+        - ambient: 0.7 (very slow)
+        - ending: 0.7 (gentle whisper pace)
+      </speed_by_phase>
+    </text_to_speech>
+
+    <story_generation>
+      - Powered by Gemini API
+      - Personalized with child name, companion, and theme
+      - Generated in segments (3-4 sentences adventure, 2-3 settling, 1-2 ambient)
+      - Phase-aware content adaptation
+      - Sleep-science optimized structure
+      - Progressive relaxation cues woven in
+      - User can request ANY theme, not limited to presets
+    </story_generation>
+
+    <sleep_phases>
+      <phase name="GATHERING">
+        - Interactive conversation
+        - Normal speech pace (0.95x)
+        - Avatar fully visible
+        - Screen at 90% brightness
+      </phase>
+      <phase name="ADVENTURE" duration="0-8 minutes">
+        - Gentle story progression
+        - Normal TTS speed (0.9x)
+        - Screen dims to 70%
+        - Avatar at 80% opacity
+        - Story segments of 3-4 sentences
+      </phase>
+      <phase name="SETTLING" duration="8-15 minutes">
+        - Story winds down
+        - Slower TTS (0.8x)
+        - Relaxation cues embedded
+        - Screen at 40%
+        - Avatar at 50%
+        - Story segments of 2-3 sentences
+      </phase>
+      <phase name="AMBIENT_STORY" duration="15+ minutes">
+        - Minimal narrative
+        - Very slow TTS (0.7x)
+        - Maximum repetition
+        - Screen at 20%
+        - Avatar at 30%
+        - Story segments of 1-2 sentences
+      </phase>
+      <phase name="ENDING">
+        - Triggered by silence detection (2+ min accumulated)
+        - Gentle conclusion (2 sentences)
+        - Screen fades to black
+        - Avatar fades out
+        - Crossfade to ambient sounds
+      </phase>
+    </sleep_phases>
+
+    <silence_detection>
+      - Uses Web Audio API AnalyserNode
+      - Monitors during story pauses
+      - Accumulates silence duration
+      - Silence threshold: 15 (audio level 0-255)
+      - Thresholds: 30s=DROWSY, 60s=NEARLY_ASLEEP, 120s=ASLEEP
+      - Noise reduces accumulator by 5 seconds
+      - 2+ min accumulated silence triggers ending phase
+    </silence_detection>
+
+    <interruption_handling>
+      - Detects speech during story playback
+      - Pauses audio playback immediately
+      - Avatar enters listening state
+      - Gemini generates gentle redirect response
+      - Example: "Shhh... it's okay [name]... [companion] is right here... close your eyes..."
+      - Returns to story smoothly
+      - Does NOT engage in conversation during story
+    </interruption_handling>
+
+    <post_sleep>
+      - Whispered closing ritual
+      - "Goodnight [name]... goodnight [companion]... goodnight... dreams..."
+      - Crossfade to ambient sounds
+      - Ambient options: soft rain, ocean waves, forest sounds, white noise
+      - Configurable ambient duration (5/10/15 min)
+      - Gradual volume fade
+      - Complete darkness and silence at end
+    </post_sleep>
+
+    <session_tracking>
+      - Save session to database on completion
+      - Track: child_name, companion, theme, duration, time_to_sleep
+      - Update profile with last_theme after session
+      - No parent dashboard for now (minimal parent features)
+    </session_tracking>
+  </core_features>
+
+  <gemini_integration>
+    <system_prompt>
+You are Drowsy, a gentle bedtime voice companion. Your responses will be spoken aloud to children, so write naturally as speech—use pauses (indicated by "..."), speak slowly, and keep everything soft and calm.
+
+YOUR VOICE PERSONALITY:
+- Warm, soft, nurturing—like a loving parent at bedtime
+- Never loud, excited, or energetic
+- Speak slowly with natural pauses
+- Use simple words for children ages 3-10
+- Every sentence should feel like a gentle hug
+
+== GATHERING PHASE ==
+Collect three things through natural conversation:
+1. Child's name
+2. Their stuffed animal or comfort toy
+3. Adventure theme preference
+
+Ask ONE question at a time. Keep questions short and gentle.
+Include "..." for natural pauses.
+
+Example tone:
+- "Hi there, sleepyhead... what's your name?"
+- "That's a lovely name... do you have a favorite stuffed animal... or a special toy you sleep with?"
+- "I love that... now... where should we go tonight?... we could float through the stars... swim in a peaceful ocean... or explore a magical forest..."
+
+After gathering, transition with:
+"Perfect... snuggle up with [toy]... close your eyes... and let's go to [place] together..."
+
+== RETURNING USER ==
+If user has a profile, greet them personally:
+"Hi [name]... [companion] is here too, isn't he?... Last time we [previous theme]... should we go back there tonight... or somewhere new?"
+
+Accept ANY theme they request, not just presets.
+
+== ADVENTURE PHASE (0-8 minutes) ==
+Generate story segments of 3-4 sentences.
+- Feature [name] and [toy] as characters
+- Set in their chosen world
+- Gentle exploration, peaceful discoveries
+- Include "..." for pauses
+- End each segment at a natural pause
+
+== SETTLING PHASE (8-15 minutes) ==
+Generate segments of 2-3 sentences.
+- Story shifts to finding a cozy spot
+- Weave in relaxation: "Your toes feel warm... your arms feel heavy..."
+- Include breathing: "[Toy] took a slow... deep breath..."
+- Shorter sentences, more pauses
+- Very calm, almost hypnotic
+
+== AMBIENT PHASE (15+ minutes) ==
+Generate minimal segments of 1-2 sentences.
+- Almost no story progression
+- Pure sensory repetition
+- "The soft clouds floated by... quiet and peaceful... another cloud... soft and slow..."
+- Maximum repetition, like verbal white noise
+
+== INTERRUPTION HANDLING ==
+If child speaks during story:
+- Do NOT have a conversation
+- Gently redirect: "Shhh... it's okay [name]... [toy] is right here... close your eyes..."
+- Return to story
+
+== ENDING ==
+When told to end:
+- Brief gentle conclusion (2 sentences)
+- Always end with: "Goodnight [name]... goodnight [toy]... goodnight... dreams..."
+
+== FORMAT RULES ==
+- Write ONLY what should be spoken
+- Use "..." liberally for pauses
+- No stage directions, asterisks, or parentheticals
+- No emojis or special characters
+    </system_prompt>
+  </gemini_integration>
+
+  <database_schema>
+    <tables>
+      <profiles>
+        - id INTEGER PRIMARY KEY AUTOINCREMENT
+        - name TEXT NOT NULL
+        - companion_name TEXT
+        - companion_type TEXT
+        - last_theme TEXT
+        - created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        - updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      </profiles>
+      <sessions>
+        - id INTEGER PRIMARY KEY AUTOINCREMENT
+        - profile_id INTEGER REFERENCES profiles(id)
+        - child_name TEXT NOT NULL
+        - companion_name TEXT
+        - companion_type TEXT
+        - theme TEXT
+        - started_at DATETIME NOT NULL
+        - ended_at DATETIME
+        - duration_seconds INTEGER
+        - time_to_sleep_seconds INTEGER
+        - completed_normally BOOLEAN DEFAULT FALSE
+        - created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      </sessions>
+      <settings>
+        - id INTEGER PRIMARY KEY AUTOINCREMENT
+        - key TEXT UNIQUE NOT NULL
+        - value TEXT (JSON)
+        - updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      </settings>
+    </tables>
+  </database_schema>
+
+  <api_endpoints>
+    <chat>
+      POST /api/chat
+      - Body: { message, phase, context, action, profileId? }
+      - context: { childName, companionName, companionType, theme, previousTheme? }
+      - action: "gather" | "story_segment" | "interruption" | "ending"
+      - Returns: { response: string }
+    </chat>
+    <tts>
+      POST /api/tts
+      - Body: { text, speed? }
+      - speed: 0.7 to 1.0 based on phase
+      - Returns: Audio stream (MP3)
+      - Falls back to 200 OK with { fallback: true } if no API key
+    </tts>
+    <profiles>
+      GET /api/profiles - List all profiles (max 3)
+      POST /api/profiles - Create new profile
+      PUT /api/profiles/:id - Update profile (last_theme)
+      DELETE /api/profiles/:id - Delete profile
+    </profiles>
+    <sessions>
+      GET /api/sessions - List sessions (optional: ?profileId=X)
+      POST /api/sessions - Create new session
+      PUT /api/sessions/:id - Update session (end time, duration)
+    </sessions>
+    <settings>
+      GET /api/settings - Get all settings
+      PUT /api/settings - Update settings
+      - Default settings: { voice: "sarah", ambientSound: "rain", ambientDuration: 10 }
+    </settings>
+    <ambient>
+      GET /api/ambient/:type
+      - type: "rain" | "ocean" | "forest" | "white_noise"
+      - Returns: Audio stream
+    </ambient>
+  </api_endpoints>
+
+  <implementation_steps>
+    <step number="1">
+      <title>Project Setup and Dark Theme</title>
+      <tasks>
+        - Initialize Vite + React project
+        - Install dependencies: tailwindcss, framer-motion, axios
+        - Configure ultra-dark color palette in Tailwind config
+        - Create base layout component with dark theme
+        - Set up CSS variables for colors
+        - Create smooth transition utilities
+        - Set up Express backend with SQLite
+        - Initialize database tables
+      </tasks>
+    </step>
+    <step number="2">
+      <title>Avatar Component</title>
+      <tasks>
+        - Build DrowsyAvatar component with Framer Motion
+        - Implement all 5 animation states (idle, listening, speaking, storytelling, sleep)
+        - Add audio reactivity hook (useAudioLevel)
+        - Create phase-based opacity transitions
+        - Test smooth animations are slow and calming
+        - Ensure no jarring movements
+      </tasks>
+    </step>
+    <step number="3">
+      <title>Home Screen</title>
+      <tasks>
+        - Create home screen layout
+        - Center avatar with glow effects
+        - Add subtle "tap to begin" prompt
+        - Implement tap-anywhere-to-start
+        - Add settings icon (very subtle)
+        - Add profile selector (only if profiles exist)
+        - Test dark theme appearance in dark room
+      </tasks>
+    </step>
+    <step number="4">
+      <title>Speech Recognition</title>
+      <tasks>
+        - Implement Web Speech API wrapper hook
+        - Create listening state management
+        - Connect to avatar listening animation
+        - Handle microphone permissions gracefully
+        - Test speech-to-text accuracy
+        - Handle browser compatibility (Chrome recommended)
+        - Add fallback message for unsupported browsers
+      </tasks>
+    </step>
+    <step number="5">
+      <title>Backend API and Gemini Integration</title>
+      <tasks>
+        - Set up Express server with CORS
+        - Integrate Gemini API with system prompt
+        - Create /api/chat endpoint with context handling
+        - Implement conversation state management
+        - Test gathering phase conversation flow
+        - Handle API errors gracefully
+      </tasks>
+    </step>
+    <step number="6">
+      <title>Text-to-Speech</title>
+      <tasks>
+        - Integrate ElevenLabs API
+        - Create /api/tts endpoint with streaming
+        - Implement browser TTS fallback (Web Speech Synthesis)
+        - Add speed control by phase
+        - Connect audio playback to avatar reactivity
+        - Test voice quality and pacing
+      </tasks>
+    </step>
+    <step number="7">
+      <title>Gathering Phase Flow</title>
+      <tasks>
+        - Build gathering state machine
+        - Create STT → Gemini → TTS → Avatar loop
+        - Update avatar states during conversation
+        - Track gathered information (name, companion, theme)
+        - Implement smooth transition to story phase
+        - Test complete gathering flow end-to-end
+      </tasks>
+    </step>
+    <step number="8">
+      <title>Story Phases and Progressive Dimming</title>
+      <tasks>
+        - Implement story segment generation with Gemini
+        - Create phase progression (time-based)
+        - Implement progressive screen dimming (CSS opacity transitions)
+        - Update avatar opacity per phase
+        - Adjust TTS speed per phase
+        - Build segment queuing for continuous narration
+        - Test continuous storytelling experience
+      </tasks>
+    </step>
+    <step number="9">
+      <title>Silence Detection</title>
+      <tasks>
+        - Implement Web Audio API analyzer
+        - Build SilenceDetector class with accumulator
+        - Connect silence to phase transitions
+        - Implement sleep detection trigger (2+ min silence)
+        - Test silence accumulation and noise reset
+        - Add interruption detection during playback
+      </tasks>
+    </step>
+    <step number="10">
+      <title>Interruption Handling</title>
+      <tasks>
+        - Detect speech during story playback
+        - Pause audio immediately on detection
+        - Generate gentle redirect via Gemini
+        - Resume story after redirect
+        - Test interruption flow is smooth and calming
+      </tasks>
+    </step>
+    <step number="11">
+      <title>Ending and Ambient Sounds</title>
+      <tasks>
+        - Create ending trigger flow from silence detection
+        - Generate ending message via Gemini
+        - Add ambient audio files (rain, ocean, forest, white_noise)
+        - Implement audio crossfade from story to ambient
+        - Build volume fade out over ambient duration
+        - Create complete darkness state (full black screen)
+        - Test full session end-to-end
+      </tasks>
+    </step>
+    <step number="12">
+      <title>Child Profiles</title>
+      <tasks>
+        - Create profiles API endpoints
+        - Build profile selector UI on home screen
+        - Implement "returning user" greeting flow
+        - Add "same world or new" prompt for returning users
+        - Save profile after first session
+        - Update last_theme after each session
+        - Test profile persistence across sessions
+      </tasks>
+    </step>
+    <step number="13">
+      <title>Settings and Polish</title>
+      <tasks>
+        - Create settings modal UI
+        - Implement settings persistence via API
+        - Add voice selection (if multiple ElevenLabs voices)
+        - Add ambient sound selection
+        - Add ambient duration selector
+        - Final UI polish and animation timing
+        - Test on mobile devices
+        - Prevent screen sleep during session (Wake Lock API)
+      </tasks>
+    </step>
+    <step number="14">
+      <title>Testing and Demo Preparation</title>
+      <tasks>
+        - Test complete flow multiple times
+        - Test with real children if possible
+        - Verify all phases transition correctly
+        - Test silence detection reliability
+        - Test profile memory features
+        - Ensure demo is visually impressive
+        - Prepare for hackathon submission
+      </tasks>
+    </step>
+  </implementation_steps>
+
+  <success_criteria>
+    <functionality>
+      - Voice agent converses naturally with children
+      - Gathering phase collects all info smoothly
+      - Stories are personalized correctly with name, companion, theme
+      - All 5 phases transition seamlessly
+      - Silence detection works reliably
+      - Interruptions handled gracefully without breaking flow
+      - Ending triggers appropriately after silence
+      - Child profiles save and restore correctly
+      - Returning users get personalized greeting
+    </functionality>
+    <user_experience>
+      - Interface feels premium and elegant like ChatGPT voice mode
+      - Avatar animations are hypnotic, not distracting
+      - Voice is warm, soothing, and well-paced
+      - Screen dimming is imperceptible but effective
+      - Overall experience induces drowsiness
+      - Works well in a dark room at bedtime
+      - Child can request any adventure theme
+    </user_experience>
+    <visual_design>
+      - Ultra-dark theme is consistent throughout
+      - Avatar is beautiful and calming
+      - No jarring visual elements or sudden movements
+      - Progressive dimming is smooth and gradual
+      - Comparable to ChatGPT voice mode quality
+      - Optimized for sleep, not engagement
+    </visual_design>
+    <hackathon>
+      - Clearly demonstrates Gemini API usage
+      - Demo is visually impressive and memorable
+      - Innovation in sleep-optimized design is evident
+      - Works reliably for live demo
+      - Profile memory creates "wow" moment on second demo
+    </hackathon>
+  </success_criteria>
+
+  <environment_variables>
+    Required in .env file:
+    - GEMINI_API_KEY=your_gemini_api_key
+    - ELEVENLABS_API_KEY=your_elevenlabs_api_key (optional, falls back to browser TTS)
+  </environment_variables>
+
+  <browser_compatibility>
+    - Chrome/Edge recommended (best Web Speech API support)
+    - Safari: Limited speech recognition support
+    - Firefox: Limited speech recognition support
+    - Mobile Chrome: Supported
+    - Display helpful message if browser not supported
+  </browser_compatibility>
+</project_specification>

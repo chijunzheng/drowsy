@@ -28,7 +28,20 @@ function SettingsModal({ onClose }) {
 
   useEffect(() => {
     loadSettings();
-  }, []);
+
+    // Add history state for modal so back button closes it
+    window.history.pushState({ modal: 'settings' }, '');
+
+    const handlePopState = (e) => {
+      onClose();
+    };
+
+    window.addEventListener('popstate', handlePopState);
+
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [onClose]);
 
   const loadSettings = async () => {
     try {
