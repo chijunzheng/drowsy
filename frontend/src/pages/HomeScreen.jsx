@@ -25,7 +25,8 @@ function HomeScreen({ onStartSession, onOpenSettings }) {
         }}
         aria-label="Open settings"
         whileHover={{ opacity: 0.7 }}
-        transition={{ duration: 0.5 }}
+        whileTap={{ scale: 0.95, opacity: 0.8 }}
+        transition={{ duration: 0.5, ease: [0.37, 0, 0.63, 1] }}
       >
         <svg
           width="24"
