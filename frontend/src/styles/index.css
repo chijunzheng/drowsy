@@ -1,0 +1,111 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base styles for ultra-dark theme */
+:root {
+  --bg-primary: #050508;
+  --bg-secondary: #0a0a10;
+  --surface: #0f0f18;
+  --avatar-glow: #4a3f6b;
+  --avatar-glow-alt: #2d3a5f;
+  --text-primary: #8888a0;
+  --text-secondary: #555566;
+  --accent: #6b5b8a;
+  --listening: #4a5568;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Prevent text selection during voice interaction */
+.no-select {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Smooth transitions for everything */
+* {
+  transition-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+/* Hide scrollbar but keep functionality */
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Focus styles - subtle but accessible */
+*:focus {
+  outline: none;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--avatar-glow);
+  outline-offset: 2px;
+}
+
+/* Button reset with sleep-friendly hover */
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  color: inherit;
+  transition: opacity 0.3s ease;
+}
+
+button:hover {
+  opacity: 0.85;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Slow pulse animation for loading states */
+@keyframes slowPulse {
+  0%, 100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.animate-slow-pulse {
+  animation: slowPulse 4s ease-in-out infinite;
+}
+
+/* Avatar glow animation */
+@keyframes avatarGlow {
+  0%, 100% {
+    box-shadow: 0 0 60px 30px var(--avatar-glow);
+  }
+  50% {
+    box-shadow: 0 0 80px 40px var(--avatar-glow-alt);
+  }
+}
+
+.avatar-glow {
+  animation: avatarGlow 6s ease-in-out infinite;
+}
