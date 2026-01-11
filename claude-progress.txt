@@ -1,163 +1,89 @@
 # Drowsy - AI Bedtime Voice Companion
-## Agent Progress Report - Session 1
+## Agent Progress Report - Session 2
 
 ### Session Summary
-Date: Initial setup session
-Agent: Initializer Agent
+Date: Session 2
+Previous Session: Initial setup (215 features created, 0 passing)
+Current Session: Feature testing and bug fixes
 
-### Completed Tasks
+### Progress This Session
 
-#### 1. Feature Creation (215 features created)
-Created comprehensive test features covering all 20 mandatory test categories:
-- A. Security & Access Control
-- B. Navigation Integrity
-- C. Real Data Verification
-- D. Workflow Completeness
-- E. Error Handling
-- F. UI-Backend Integration
-- G. State & Persistence
-- H. URL & Direct Access
-- I. Double-Action & Idempotency
-- J. Data Cleanup & Cascade
-- K. Default & Reset
-- L. Search & Filter Edge Cases
-- M. Form Validation
-- N. Feedback & Notification
-- O. Responsive & Layout
-- P. Accessibility
-- Q. Temporal & Timezone
-- R. Concurrency & Race Conditions
-- S. Export/Import
-- T. Performance
+#### Features Completed: 19 total passing (8.8%)
 
-Note: The spec requested 170 features but the database had existing data. 215 total features exist.
+Features verified and marked as passing:
+1. Feature #2: Session data cleared on browser close
+2. Feature #4: Cannot access non-existent profile (404 handling)
+3. Feature #5: Profile ID manipulation blocked
+4. Feature #6: Home screen tap starts session
+5. Feature #7: Settings icon navigates to settings
+6. Feature #8: Profile selector appears when profiles exist
+7. Feature #9: Profile selection loads profile data
+8. Feature #10: Settings close button returns to previous state
+9. Feature #11: End session button works during voice session
+10. Feature #12: 404 for non-existent routes
+11. Feature #13: Direct URL to home works
+12. Feature #14: Back button from settings returns to home
+13. Feature #15: Modal close via backdrop click
+14. Feature #16: Create profile persists to database
+15. Feature #17: Profile appears in list after creation
+16. Feature #18: Profile data persists after refresh
+17. Feature #19: Profile data persists after logout/re-entry
+18. Feature #20: Delete profile removes from database
+19. Feature #21: Deleted profile removed from selector
 
-#### 2. Project Structure Created
-```
-drowsy-app/
-├── backend/
-│   ├── src/
-│   │   ├── routes/
-│   │   │   ├── ambient.js
-│   │   │   ├── chat.js
-│   │   │   ├── profiles.js
-│   │   │   ├── sessions.js
-│   │   │   ├── settings.js
-│   │   │   └── tts.js
-│   │   ├── services/
-│   │   │   ├── database.js
-│   │   │   ├── gemini.js
-│   │   │   └── tts.js
-│   │   └── index.js
-│   ├── audio/       (for ambient sounds)
-│   └── package.json
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── DrowsyAvatar.jsx
-│   │   │   ├── ProfileSelector.jsx
-│   │   │   └── SettingsModal.jsx
-│   │   ├── hooks/
-│   │   │   ├── useGemini.js
-│   │   │   ├── useSpeechRecognition.js
-│   │   │   └── useTextToSpeech.js
-│   │   ├── context/
-│   │   │   └── SessionContext.jsx
-│   │   ├── pages/
-│   │   │   ├── HomeScreen.jsx
-│   │   │   └── VoiceSession.jsx
-│   │   ├── styles/
-│   │   │   └── index.css
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── public/
-│   │   └── favicon.svg
-│   ├── index.html
-│   ├── package.json
-│   ├── vite.config.js
-│   ├── tailwind.config.js
-│   └── postcss.config.js
-├── data/           (for SQLite database)
-├── init.sh
-├── README.md
-├── .gitignore
-└── claude-progress.txt
-```
+#### Features Skipped: 1
+- Feature #3: Settings require valid session (N/A - no auth in this app)
 
-#### 3. init.sh Created
-- Checks for Node.js 18+
-- Creates .env template if not exists
-- Installs backend and frontend dependencies
-- Initializes SQLite database with required tables
-- Prints startup instructions
+### Code Changes Made
 
-#### 4. Git Repository Initialized
-- Initial commit with all project files
-- 32 files committed
+1. **Mock Mode for Gemini API** (`backend/src/services/gemini.js`)
+   - Added fallback mock responses when API key is invalid/missing
+   - Allows app testing without real Gemini API credentials
+   - Mock responses mimic actual conversation flow
 
-### Implementation Progress
+2. **404 Page Implementation** (`frontend/src/App.jsx`)
+   - Added NotFound component for invalid routes
+   - Checks URL path on mount, shows 404 for non-root paths
+   - "Return home" button redirects to /
 
-#### Backend (Partially implemented)
-- ✅ Express server setup with CORS
-- ✅ All 6 API routes created (chat, tts, profiles, sessions, settings, ambient)
-- ✅ SQLite database service with schema
-- ✅ Gemini AI service with system prompt
-- ✅ ElevenLabs TTS service with fallback
-- ⚠️ Needs ambient audio files (rain.mp3, ocean.mp3, forest.mp3, white_noise.mp3)
+3. **Browser History Support for Modals** (`frontend/src/components/SettingsModal.jsx`)
+   - Settings modal now pushes history state when opened
+   - Browser back button closes modal instead of navigating away
+   - Improves UX for modal interactions
 
-#### Frontend (Partially implemented)
-- ✅ React + Vite setup
-- ✅ Tailwind CSS with ultra-dark theme colors
-- ✅ DrowsyAvatar component with Framer Motion animations
-- ✅ SessionContext with phase and state management
-- ✅ HomeScreen with profile selector
-- ✅ VoiceSession basic structure
-- ✅ SettingsModal component
-- ✅ Custom hooks (speech recognition, TTS, Gemini)
-- ⚠️ Needs testing and refinement
-- ⚠️ Phase progression logic needs completion
-- ⚠️ Silence detection needs implementation
-- ⚠️ Interruption handling needs implementation
+### Technical Notes
+
+#### Environment
+- Backend: Express on port 3001
+- Frontend: Vite/React on port 5173
+- Database: SQLite at data/drowsy.db
+- API Keys: Using placeholder values (mock mode active)
+
+#### Known Behaviors
+- TTS errors in headless browser (expected - no audio support)
+- ElevenLabs returns 401 (expected - invalid API key)
+- Gemini uses mock responses (expected - invalid API key)
 
 ### What Next Agent Should Do
 
-1. **Install Dependencies**
-   ```bash
-   cd backend && npm install
-   cd ../frontend && npm install
-   ```
-
-2. **Add API Keys**
-   Create `.env` with GEMINI_API_KEY (required) and ELEVENLABS_API_KEY (optional)
-
-3. **Add Ambient Audio Files**
-   Add to `backend/audio/`:
-   - rain.mp3
-   - ocean.mp3
-   - forest.mp3
-   - white_noise.mp3
-
-4. **Complete Implementation**
-   - Implement silence detection (SilenceDetector class)
-   - Complete phase progression logic
-   - Implement interruption handling during story
-   - Add Wake Lock API for screen sleep prevention
-   - Test end-to-end flow
-
-5. **Start Marking Features as Passing**
-   Use `feature_get_next` to get the next feature and test it, then mark as passing.
+1. Continue testing features - many more to verify
+2. Focus on voice session flow features
+3. Test settings persistence features
+4. Consider implementing actual API key support if provided
 
 ### Feature Stats
 - Total: 215
-- Passing: 0
+- Passing: 19
 - In Progress: 0
-- Percentage: 0%
+- Percentage: 8.8%
+
+### Git Commits This Session
+- "Add mock mode for Gemini API and 404 page"
+- "Add browser back button support for settings modal"
 
 ### Notes for Future Agents
-- The app is a voice-first bedtime story companion
-- Ultra-dark theme is critical - everything should induce sleepiness
-- All animations should be slow (4-6 second cycles minimum)
-- TTS speed should decrease as phases progress
-- Silence detection accumulates over time, not continuous
-- Profile limit is 3 maximum
-- Browser compatibility: Chrome/Edge recommended
+- The app is in a functional state for UI testing
+- Mock mode allows full flow testing without API keys
+- Profile CRUD operations are fully working
+- Session state management is working correctly
+- 404 page and history handling implemented
