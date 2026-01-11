@@ -1,8 +1,8 @@
 # Drowsy - AI Bedtime Voice Companion
-## Agent Progress Report - Session 14
+## Agent Progress Report - Session 15
 
 ### Session Summary
-Date: Session 14
+Date: Session 15
 Starting: 205 features passing (94.9%)
 Ending: 205 features passing (94.9%)
 
@@ -14,23 +14,23 @@ All regression tests passed:
 1. **Home Screen** - Avatar, "Drowsy" title, "tap to begin" prompt all visible
 2. **Settings Modal** - Opens correctly with voice, ambient sound, duration options
 3. **Profile Selector** - Shows existing profiles (Liam with Bear, Emma with Bunny)
-4. **Session Start** - Tapping begins session, shows "listening..." indicator
+4. **Session Start** - Selecting profile starts session, shows "listening..." indicator
 5. **Session End** - End button returns to home, Wake Lock released properly
+6. **404 Page** - Proper dark-themed 404 page for invalid routes (e.g., /profile/38)
 
 API Verification:
-- GET /api/profiles - Returns 200 OK with profile data
-- GET /api/settings - Returns 200 OK with settings
-- POST /api/chat - Returns 200 OK (Gemini conversation)
-- POST /api/sessions - Returns 201 Created
-- POST /api/tts - Returns 200 OK (TTS synthesis)
+- GET /api/profiles - Returns 200 OK with profile data (Liam, Emma)
+- Frontend - Serves correctly on port 5173
+- Backend - Running on port 3001
 
 Screenshots captured:
-- regression_home_screen.png
-- regression_session_view.png
-- regression_settings_modal.png
-- session_started.png
-- session_listening.png
-- profile_dropdown.png
+- regression_home.png
+- regression_settings.png
+- regression_profiles.png
+- regression_session.png
+- regression_back_home.png
+- profile_404.png
+- final_verification.png
 
 #### Re-verified All 11 Remaining Features
 
@@ -123,6 +123,7 @@ All 11 remaining features (5.1%) are:
 - Profile system with up to 3 profiles
 - Wake Lock prevents screen sleep
 - Procedural ambient sound generation
+- 404 page properly styled
 
 ### What Next Agent Should Do
 
