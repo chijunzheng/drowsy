@@ -6,6 +6,7 @@ import { useSpeechRecognition } from '../hooks/useSpeechRecognition';
 import { useTextToSpeech } from '../hooks/useTextToSpeech';
 import { useGemini } from '../hooks/useGemini';
 import { useSilenceDetection } from '../hooks/useSilenceDetection';
+import { useWakeLock } from '../hooks/useWakeLock';
 
 const API_BASE = 'http://localhost:3001/api';
 
@@ -41,6 +42,7 @@ function VoiceSession({ profile, onEnd }) {
     isMonitoring,
     SILENCE_STATES
   } = useSilenceDetection();
+  const { requestWakeLock, releaseWakeLock } = useWakeLock();
 
   const opacity = getCurrentOpacity();
 
@@ -140,6 +142,9 @@ function VoiceSession({ profile, onEnd }) {
     dispatch({ type: 'START_SESSION' });
     sessionStartTimeRef.current = Date.now();
 
+    // Request wake lock to keep screen awake during session
+    requestWakeLock();
+
     // Initial greeting
     const greet = async () => {
       let greeting;
@@ -199,6 +204,7 @@ function VoiceSession({ profile, onEnd }) {
       stopListening();
       stopSpeaking();
       stopMonitoring();
+      releaseWakeLock();
     };
   }, []);
 
@@ -249,21 +255,39 @@ function VoiceSession({ profile, onEnd }) {
     };
   }, [phase, dispatch]);
 
-  // Handle transcript changes
+  // Handle transcript changes - interrupt audio if user speaks during playback
   useEffect(() => {
-    if (transcript && !isSpeaking && !isLoading) {
-      handleUserSpeech(transcript);
+    if (transcript) {
+      // If speaking, stop immediately to allow user to interrupt
+      if (isSpeaking) {
+        stopSpeaking();
+        dispatch({ type: 'SET_AVATAR_STATE', avatarState: AVATAR_STATES.LISTENING });
+      }
+
+      // Process speech when not loading
+      if (!isLoading) {
+        handleUserSpeech(transcript);
+      }
     }
   }, [transcript]);
 
   const handleUserSpeech = useCallback(async (userSpeech) => {
     stopListening();
 
+    // Determine action based on phase - use 'interruption' for story phases
+    let action = 'story_segment';
+    if (phase === PHASES.GATHERING) {
+      action = 'gather';
+    } else if (phase === PHASES.ADVENTURE || phase === PHASES.SETTLING || phase === PHASES.AMBIENT_STORY) {
+      // User spoke during story - this is an interruption
+      action = 'interruption';
+    }
+
     const response = await sendMessage(userSpeech, phase, {
       childName,
       companionName,
       theme
-    }, phase === PHASES.GATHERING ? 'gather' : 'story_segment');
+    }, action);
 
     if (response) {
       dispatch({ type: 'SET_AVATAR_STATE', avatarState: AVATAR_STATES.SPEAKING });
@@ -328,6 +352,7 @@ function VoiceSession({ profile, onEnd }) {
     stopListening();
     stopSpeaking();
     stopMonitoring();
+    releaseWakeLock();
 
     // Save session (not completed normally if manually ended)
     await updateSession(false, null);

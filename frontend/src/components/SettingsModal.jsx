@@ -2,6 +2,13 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import axios from 'axios';
 
+const VOICE_OPTIONS = [
+  { value: 'sarah', label: 'Sarah (Warm)' },
+  { value: 'rachel', label: 'Rachel (Gentle)' },
+  { value: 'emily', label: 'Emily (Soft)' },
+  { value: 'adam', label: 'Adam (Calm)' }
+];
+
 const AMBIENT_OPTIONS = [
   { value: 'rain', label: 'Soft Rain' },
   { value: 'ocean', label: 'Ocean Waves' },
@@ -79,6 +86,26 @@ function SettingsModal({ onClose }) {
     }
   };
 
+  const handleResetToDefaults = async () => {
+    const defaultSettings = {
+      voice: 'sarah',
+      ambientSound: 'rain',
+      ambientDuration: 10
+    };
+
+    setSaving(true);
+    try {
+      await axios.put('/api/settings', defaultSettings);
+      setSettings(defaultSettings);
+      setHasChanges(false);
+      setError(null);
+    } catch (err) {
+      setError('Failed to reset settings');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <AnimatePresence>
       <motion.div
@@ -106,6 +133,24 @@ function SettingsModal({ onClose }) {
             </div>
           ) : (
             <div className="space-y-6">
+              {/* Voice */}
+              <div>
+                <label className="block text-drowsy-text-secondary text-sm mb-2">
+                  Storyteller voice
+                </label>
+                <select
+                  value={settings.voice}
+                  onChange={(e) => handleChange('voice', e.target.value)}
+                  className="w-full bg-drowsy-bg-secondary text-drowsy-text-primary p-3 rounded-lg border border-drowsy-text-secondary/20 focus:border-drowsy-accent outline-none transition-colors"
+                >
+                  {VOICE_OPTIONS.map(opt => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               {/* Ambient Sound */}
               <div>
                 <label className="block text-drowsy-text-secondary text-sm mb-2">
@@ -144,6 +189,17 @@ function SettingsModal({ onClose }) {
                     </button>
                   ))}
                 </div>
+              </div>
+
+              {/* Reset to Defaults */}
+              <div className="pt-2">
+                <button
+                  onClick={handleResetToDefaults}
+                  disabled={saving}
+                  className="w-full py-2 text-drowsy-text-secondary/60 text-sm hover:text-drowsy-text-secondary transition-colors disabled:opacity-50"
+                >
+                  Reset to defaults
+                </button>
               </div>
 
               {/* Error message */}
