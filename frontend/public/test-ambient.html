@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ambient Sound Test</title>
+  <style>
+    body {
+      background: #050508;
+      color: #8888a0;
+      font-family: Inter, system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 { color: #6b5b8a; margin-bottom: 30px; }
+    .buttons { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; }
+    button {
+      background: #0f0f18;
+      color: #8888a0;
+      border: 1px solid #4a3f6b;
+      padding: 15px 30px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: all 0.3s;
+    }
+    button:hover { background: #4a3f6b40; }
+    button.playing { background: #6b5b8a; color: white; }
+    #status { margin-top: 30px; font-size: 14px; color: #555566; }
+    #stop { margin-top: 20px; background: #2d3a5f; }
+  </style>
+</head>
+<body>
+  <h1>Ambient Sound Test</h1>
+  <div class="buttons">
+    <button onclick="playAmbient('rain')">Rain</button>
+    <button onclick="playAmbient('ocean')">Ocean</button>
+    <button onclick="playAmbient('forest')">Forest</button>
+    <button onclick="playAmbient('white_noise')">White Noise</button>
+  </div>
+  <button id="stop" onclick="stopAmbient()">Stop</button>
+  <button id="fade" onclick="fadeAmbient()">Fade Out (5s)</button>
+  <div id="status">Click a button to test ambient sounds</div>
+
+  <script>
+    let audioContext = null;
+    let nodes = [];
+    let currentType = null;
+
+    function createNoiseBuffer(context, duration = 2) {
+      const bufferSize = context.sampleRate * duration;
+      const buffer = context.createBuffer(1, bufferSize, context.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      return buffer;
+    }
+
+    function createFilteredNoise(context, filterType, frequency, Q = 1) {
+      const noiseBuffer = createNoiseBuffer(context);
+      const noiseSource = context.createBufferSource();
+      noiseSource.buffer = noiseBuffer;
+      noiseSource.loop = true;
+
+      const filter = context.createBiquadFilter();
+      filter.type = filterType;
+      filter.frequency.value = frequency;
+      filter.Q.value = Q;
+
+      noiseSource.connect(filter);
+      noiseSource.start();
+      nodes.push(noiseSource);
+      return filter;
+    }
+
+    function generateRain(context, masterGain) {
+      const lightRain = createFilteredNoise(context, 'highpass', 8000, 0.5);
+      const lightRainGain = context.createGain();
+      lightRainGain.gain.value = 0.15;
+      lightRain.connect(lightRainGain);
+      lightRainGain.connect(masterGain);
+
+      const mediumRain = createFilteredNoise(context, 'bandpass', 3000, 0.3);
+      const mediumRainGain = context.createGain();
+      mediumRainGain.gain.value = 0.2;
+      mediumRain.connect(mediumRainGain);
+      mediumRainGain.connect(masterGain);
+
+      const heavyRain = createFilteredNoise(context, 'lowpass', 500, 0.8);
+      const heavyRainGain = context.createGain();
+      heavyRainGain.gain.value = 0.1;
+      heavyRain.connect(heavyRainGain);
+      heavyRainGain.connect(masterGain);
+    }
+
+    function generateOcean(context, masterGain) {
+      const oceanBase = createFilteredNoise(context, 'lowpass', 200, 2);
+      const oceanBaseGain = context.createGain();
+      oceanBaseGain.gain.value = 0.25;
+      oceanBase.connect(oceanBaseGain);
+      oceanBaseGain.connect(masterGain);
+
+      const waveMid = createFilteredNoise(context, 'bandpass', 800, 0.5);
+      const waveMidGain = context.createGain();
+      waveMidGain.gain.value = 0.1;
+      waveMid.connect(waveMidGain);
+      waveMidGain.connect(masterGain);
+
+      const foam = createFilteredNoise(context, 'highpass', 4000, 0.3);
+      const foamGain = context.createGain();
+      foamGain.gain.value = 0.05;
+      foam.connect(foamGain);
+      foamGain.connect(masterGain);
+
+      let wavePhase = 0;
+      const modulateWaves = () => {
+        wavePhase += 0.1;
+        const waveCycle = Math.sin(wavePhase * 0.5) * 0.5 + 0.5;
+        const intensity = 0.7 + waveCycle * 0.6;
+        oceanBaseGain.gain.setTargetAtTime(0.25 * intensity, context.currentTime, 1);
+        waveMidGain.gain.setTargetAtTime(0.1 * intensity, context.currentTime, 0.5);
+        foamGain.gain.setTargetAtTime(0.05 * (intensity * 1.5), context.currentTime, 0.3);
+      };
+      const interval = setInterval(modulateWaves, 500);
+      nodes.push({ stop: () => clearInterval(interval), disconnect: () => {} });
+    }
+
+    function generateForest(context, masterGain) {
+      const wind = createFilteredNoise(context, 'bandpass', 400, 0.5);
+      const windGain = context.createGain();
+      windGain.gain.value = 0.08;
+      wind.connect(windGain);
+      windGain.connect(masterGain);
+
+      const leaves = createFilteredNoise(context, 'highpass', 3000, 1);
+      const leavesGain = context.createGain();
+      leavesGain.gain.value = 0.05;
+      leaves.connect(leavesGain);
+      leavesGain.connect(masterGain);
+
+      const modulateWind = () => {
+        const intensity = 0.6 + Math.random() * 0.8;
+        windGain.gain.setTargetAtTime(0.08 * intensity, context.currentTime, 3);
+        leavesGain.gain.setTargetAtTime(0.05 * intensity, context.currentTime, 2);
+      };
+      const interval = setInterval(modulateWind, 4000);
+      nodes.push({ stop: () => clearInterval(interval), disconnect: () => {} });
+    }
+
+    function generateWhiteNoise(context, masterGain) {
+      const noiseBuffer = createNoiseBuffer(context);
+      const noiseSource = context.createBufferSource();
+      noiseSource.buffer = noiseBuffer;
+      noiseSource.loop = true;
+
+      const filter = context.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 8000;
+
+      const noiseGain = context.createGain();
+      noiseGain.gain.value = 0.15;
+
+      noiseSource.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(masterGain);
+
+      noiseSource.start();
+      nodes.push(noiseSource);
+    }
+
+    function stopAmbient() {
+      nodes.forEach(node => {
+        try {
+          if (node.stop) node.stop();
+          if (node.disconnect) node.disconnect();
+        } catch (e) {}
+      });
+      nodes = [];
+      if (audioContext) {
+        audioContext.close().catch(() => {});
+        audioContext = null;
+      }
+      document.querySelectorAll('button').forEach(b => b.classList.remove('playing'));
+      document.getElementById('status').textContent = 'Stopped';
+      currentType = null;
+    }
+
+    let masterGainNode = null;
+
+    function fadeAmbient() {
+      if (masterGainNode && audioContext) {
+        document.getElementById('status').textContent = 'Fading out...';
+        masterGainNode.gain.setTargetAtTime(0, audioContext.currentTime, 1.5);
+        setTimeout(() => {
+          stopAmbient();
+          document.getElementById('status').textContent = 'Fade complete - silence';
+        }, 5000);
+      }
+    }
+
+    async function playAmbient(type) {
+      stopAmbient();
+
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioContext = new AudioContextClass();
+
+      if (audioContext.state === 'suspended') {
+        await audioContext.resume();
+      }
+
+      const masterGain = audioContext.createGain();
+      masterGain.gain.value = 0;
+      masterGain.connect(audioContext.destination);
+      masterGainNode = masterGain;
+      nodes.push(masterGain);
+
+      switch (type) {
+        case 'rain': generateRain(audioContext, masterGain); break;
+        case 'ocean': generateOcean(audioContext, masterGain); break;
+        case 'forest': generateForest(audioContext, masterGain); break;
+        case 'white_noise': generateWhiteNoise(audioContext, masterGain); break;
+      }
+
+      masterGain.gain.setTargetAtTime(1, audioContext.currentTime, 1);
+      currentType = type;
+
+      document.querySelectorAll('button').forEach(b => b.classList.remove('playing'));
+      event.target.classList.add('playing');
+      document.getElementById('status').textContent = `Playing: ${type.replace('_', ' ')}`;
+    }
+  </script>
+</body>
+</html>

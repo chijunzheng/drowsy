@@ -7,6 +7,7 @@ import { useTextToSpeech } from '../hooks/useTextToSpeech';
 import { useGemini } from '../hooks/useGemini';
 import { useSilenceDetection } from '../hooks/useSilenceDetection';
 import { useWakeLock } from '../hooks/useWakeLock';
+import { useAmbientSound } from '../hooks/useAmbientSound';
 
 const API_BASE = 'http://localhost:3001/api';
 
@@ -43,8 +44,31 @@ function VoiceSession({ profile, onEnd }) {
     SILENCE_STATES
   } = useSilenceDetection();
   const { requestWakeLock, releaseWakeLock } = useWakeLock();
+  const { play: playAmbient, stop: stopAmbient, isPlaying: isAmbientPlaying } = useAmbientSound();
+
+  const [settings, setSettings] = useState({ ambientSound: 'rain', ambientDuration: 10 });
+  const settingsLoadedRef = useRef(false);
 
   const opacity = getCurrentOpacity();
+
+  // Load settings for ambient sound preferences
+  useEffect(() => {
+    if (settingsLoadedRef.current) return;
+    settingsLoadedRef.current = true;
+
+    const loadSettings = async () => {
+      try {
+        const response = await fetch(`${API_BASE}/settings`);
+        if (response.ok) {
+          const data = await response.json();
+          setSettings(data);
+        }
+      } catch (error) {
+        console.error('Failed to load settings:', error);
+      }
+    };
+    loadSettings();
+  }, []);
 
   // Create session in API when component mounts
   const createSession = useCallback(async (name, companion, companionType, sessionTheme) => {
@@ -130,12 +154,19 @@ function VoiceSession({ profile, onEnd }) {
     // Update session with time_to_sleep
     await updateSession(true, timeToSleepRef.current);
 
-    // After a moment, end the session
+    // Start ambient sound after a brief pause
     setTimeout(() => {
+      playAmbient(settings.ambientSound, settings.ambientDuration);
+    }, 2000);
+
+    // After ambient duration completes, end the session
+    const totalWaitTime = (settings.ambientDuration * 60 * 1000) + 5000;
+    setTimeout(() => {
+      stopAmbient();
       dispatch({ type: 'RESET' });
       onEnd();
-    }, 5000);
-  }, [childName, companionName, theme, sendMessage, speak, updateSession, dispatch, onEnd, stopListening]);
+    }, totalWaitTime);
+  }, [childName, companionName, theme, sendMessage, speak, updateSession, dispatch, onEnd, stopListening, playAmbient, stopAmbient, settings]);
 
   // Start session when component mounts
   useEffect(() => {
@@ -205,6 +236,7 @@ function VoiceSession({ profile, onEnd }) {
       stopSpeaking();
       stopMonitoring();
       releaseWakeLock();
+      stopAmbient();
     };
   }, []);
 
@@ -353,6 +385,7 @@ function VoiceSession({ profile, onEnd }) {
     stopSpeaking();
     stopMonitoring();
     releaseWakeLock();
+    stopAmbient();
 
     // Save session (not completed normally if manually ended)
     await updateSession(false, null);
