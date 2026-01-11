@@ -74,23 +74,86 @@ When told to end:
 
 let genAI;
 let model;
+let useMockMode = false;
+
+function isValidApiKey(key) {
+  return key && key.length > 20 && !key.includes('your_') && !key.includes('_here');
+}
 
 function getModel() {
-  if (!model) {
-    if (!process.env.GEMINI_API_KEY) {
-      throw new Error('GEMINI_API_KEY not configured');
+  if (!model && !useMockMode) {
+    if (!isValidApiKey(process.env.GEMINI_API_KEY)) {
+      console.log('GEMINI_API_KEY not configured or invalid - using mock mode');
+      useMockMode = true;
+      return null;
     }
-    genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    model = genAI.getGenerativeModel({
-      model: 'gemini-2.0-flash-exp',
-      systemInstruction: SYSTEM_PROMPT
-    });
+    try {
+      genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+      model = genAI.getGenerativeModel({
+        model: 'gemini-2.0-flash-exp',
+        systemInstruction: SYSTEM_PROMPT
+      });
+    } catch (error) {
+      console.log('Failed to initialize Gemini - using mock mode:', error.message);
+      useMockMode = true;
+      return null;
+    }
   }
   return model;
 }
 
+// Mock responses for testing without API key
+function getMockResponse(message, phase, context, action) {
+  const name = context.childName || 'sleepyhead';
+  const companion = context.companionName || 'your friend';
+  const theme = context.theme || 'magical forest';
+
+  if (action === 'gather') {
+    // Simulate gathering conversation
+    if (!context.childName) {
+      return "Hi there, sleepyhead... what's your name?";
+    }
+    if (!context.companionName) {
+      return `That's a lovely name, ${name}... do you have a favorite stuffed animal... or a special toy you sleep with?`;
+    }
+    if (!context.theme) {
+      return `I love that... now ${name}... where should we go tonight?... we could float through the stars... swim in a peaceful ocean... or explore a magical forest...`;
+    }
+    return `Perfect... snuggle up with ${companion}... close your eyes... and let's go to the ${theme} together...`;
+  }
+
+  if (action === 'story_segment') {
+    if (phase === 'adventure') {
+      return `${name} and ${companion} walked softly through the ${theme}... The air was warm and gentle... like a cozy blanket wrapping around them... Tiny stars began to twinkle above...`;
+    }
+    if (phase === 'settling') {
+      return `${name} found a soft mossy spot... ${companion} snuggled close... Your breathing becomes slow... and peaceful... Your toes feel warm...`;
+    }
+    if (phase === 'ambient') {
+      return `Soft clouds float by... quiet and peaceful... another cloud... soft and slow...`;
+    }
+    return `The gentle breeze carried ${name} and ${companion} along... Everything was calm... and peaceful...`;
+  }
+
+  if (action === 'interruption') {
+    return `Shhh... it's okay ${name}... ${companion} is right here... close your eyes...`;
+  }
+
+  if (action === 'ending') {
+    return `Goodnight ${name}... goodnight ${companion}... goodnight... dreams...`;
+  }
+
+  return "Sleep tight, little one...";
+}
+
 export async function generateResponse(message, phase, context, action) {
   const model = getModel();
+
+  // Use mock mode if no valid API key
+  if (useMockMode || !model) {
+    console.log('Using mock response for:', { phase, action, context });
+    return getMockResponse(message, phase, context, action);
+  }
 
   let prompt = '';
 
@@ -131,7 +194,9 @@ export async function generateResponse(message, phase, context, action) {
     return response.trim();
   } catch (error) {
     console.error('Gemini API error:', error);
-    throw error;
+    // Fall back to mock mode on API errors
+    console.log('Falling back to mock mode due to API error');
+    return getMockResponse(message, phase, context, action);
   }
 }
 
